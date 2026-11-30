@@ -1,0 +1,159 @@
+{
+  "description": "Planted problems in this synthetic dataset. The reconciliation engine must report exactly these discrepancies: no more, no fewer.",
+  "seed": 42,
+  "trading_date": "2026-03-02",
+  "currency": "NGN",
+  "fee_schedule": "illustrative only: 1.40% + NGN 50.00, capped at NGN 1,800.00",
+  "counts": {
+    "amount_mismatch": 3,
+    "missing_in_merchant": 3,
+    "missing_in_provider": 3,
+    "missing_refund": 2,
+    "settlement_missing_from_bank": 1,
+    "status_mismatch": 3,
+    "unexplained_bank_credit": 1,
+    "unexplained_settlement_deduction": 1
+  },
+  "problems": [
+    {
+      "key": "amount_mismatch:payment:PAY-20260302-000274",
+      "type": "amount_mismatch",
+      "reference": "PAY-20260302-000274",
+      "provider_amount": "176433.54",
+      "merchant_amount": "176483.54"
+    },
+    {
+      "key": "amount_mismatch:payment:PAY-20260302-000776",
+      "type": "amount_mismatch",
+      "reference": "PAY-20260302-000776",
+      "provider_amount": "101413.83",
+      "merchant_amount": "101414.83"
+    },
+    {
+      "key": "amount_mismatch:payment:PAY-20260302-000792",
+      "type": "amount_mismatch",
+      "reference": "PAY-20260302-000792",
+      "provider_amount": "208256.88",
+      "merchant_amount": "209256.88"
+    },
+    {
+      "key": "missing_in_merchant:payment:PAY-20260302-000103",
+      "type": "missing_in_merchant",
+      "reference": "PAY-20260302-000103",
+      "provider_external_id": "PRV-20260302-000103"
+    },
+    {
+      "key": "missing_in_merchant:payment:PAY-20260302-000135",
+      "type": "missing_in_merchant",
+      "reference": "PAY-20260302-000135",
+      "provider_external_id": "PRV-20260302-000135"
+    },
+    {
+      "key": "missing_in_merchant:payment:PAY-20260302-000504",
+      "type": "missing_in_merchant",
+      "reference": "PAY-20260302-000504",
+      "provider_external_id": "PRV-20260302-000504"
+    },
+    {
+      "key": "missing_in_provider:payment:PAY-20260302-900001",
+      "type": "missing_in_provider",
+      "reference": "PAY-20260302-900001",
+      "merchant_external_id": "ORD-20260302-900001"
+    },
+    {
+      "key": "missing_in_provider:payment:PAY-20260302-900002",
+      "type": "missing_in_provider",
+      "reference": "PAY-20260302-900002",
+      "merchant_external_id": "ORD-20260302-900002"
+    },
+    {
+      "key": "missing_in_provider:payment:PAY-20260302-900003",
+      "type": "missing_in_provider",
+      "reference": "PAY-20260302-900003",
+      "merchant_external_id": "ORD-20260302-900003"
+    },
+    {
+      "key": "missing_refund:refund:PAY-20260302-000191",
+      "type": "missing_refund",
+      "reference": "PAY-20260302-000191",
+      "merchant_external_id": "RFD-20260302-0002",
+      "amount": "72073.79"
+    },
+    {
+      "key": "missing_refund:refund:PAY-20260302-000312",
+      "type": "missing_refund",
+      "reference": "PAY-20260302-000312",
+      "merchant_external_id": "RFD-20260302-0003",
+      "amount": "499212.89"
+    },
+    {
+      "key": "settlement_missing_from_bank:STL-20260302-03",
+      "type": "settlement_missing_from_bank",
+      "settlement_ref": "STL-20260302-03",
+      "expected_amount": "78314718.24"
+    },
+    {
+      "key": "status_mismatch:payment:PAY-20260302-000596",
+      "type": "status_mismatch",
+      "reference": "PAY-20260302-000596",
+      "provider_status": "failed",
+      "merchant_status": "paid"
+    },
+    {
+      "key": "status_mismatch:payment:PAY-20260302-000816",
+      "type": "status_mismatch",
+      "reference": "PAY-20260302-000816",
+      "provider_status": "failed",
+      "merchant_status": "paid"
+    },
+    {
+      "key": "status_mismatch:payment:PAY-20260302-000863",
+      "type": "status_mismatch",
+      "reference": "PAY-20260302-000863",
+      "provider_status": "failed",
+      "merchant_status": "paid"
+    },
+    {
+      "key": "unexplained_bank_credit:BNK-20260303-0003",
+      "type": "unexplained_bank_credit",
+      "bank_external_id": "BNK-20260303-0003",
+      "amount": "137250.00"
+    },
+    {
+      "key": "unexplained_settlement_deduction:STL-20260302-02",
+      "type": "unexplained_settlement_deduction",
+      "settlement_ref": "STL-20260302-02",
+      "expected_net": "81476495.20",
+      "reported_net": "81451495.20",
+      "difference": "25000.00"
+    }
+  ],
+  "expected_secondary_matches": {
+    "transactions": [
+      {
+        "provider_external_id": "PRV-20260302-000193",
+        "merchant_external_id": "ORD-20260302-000193",
+        "provider_reference": "PAY-20260302-000193",
+        "merchant_reference": "PAY20260302000193"
+      },
+      {
+        "provider_external_id": "PRV-20260302-000976",
+        "merchant_external_id": "ORD-20260302-000976",
+        "provider_reference": "PAY-20260302-000976",
+        "merchant_reference": "PAY20260302000976"
+      }
+    ],
+    "bank": [
+      {
+        "bank_external_id": "BNK-20260303-0001",
+        "settlement_ref": "STL-20260302-01"
+      }
+    ]
+  },
+  "generated_rows": {
+    "provider": 1010,
+    "merchant": 1012,
+    "settlement": 3,
+    "bank": 5
+  }
+}

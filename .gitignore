@@ -1,0 +1,34 @@
+# Secrets: never commit real environment files. .env.example is the template.
+.env
+.env.*
+!.env.example
+
+
+CLAUDE.md
+PROGRESS.md
+docs/learning/
+docs/decisions/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node / frontend
+node_modules/
+frontend/dist/
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Generated data outside the committed samples
+data/generated/
+*.tsbuildinfo

@@ -1,0 +1,78 @@
+# Pin the project name so container/volume names don't depend on the folder name.
+name: settlement-reconciliation-engine
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-recon}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-recon}
+      POSTGRES_DB: ${POSTGRES_DB:-recon}
+    # Host port is configurable because 5432 is frequently taken by another local Postgres.
+    ports: ["${POSTGRES_HOST_PORT:-5434}:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-recon} -d ${POSTGRES_DB:-recon}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7
+    ports: ["${REDIS_HOST_PORT:-6379}:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ./backend
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://recon:recon@db:5432/recon}
+      TEST_DATABASE_URL: ${TEST_DATABASE_URL:-postgresql+psycopg://recon:recon@db:5432/recon_test}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      TASK_MODE: ${TASK_MODE:-celery}
+      # Docker Desktop on Windows doesn't forward file-change events into containers,
+      # so the reloader has to poll.
+      WATCHFILES_FORCE_POLLING: "true"
+    # Mounting the source means code edits (and tests) don't need an image rebuild.
+    volumes:
+      - ./backend:/app
+      - ./data:/data
+    ports: ["${API_HOST_PORT:-8000}:8000"]
+    # Migrating on start is fine for a single-instance demo; with several API replicas,
+    # run migrations as a separate one-off step instead.
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # Runs reconciliation jobs from the Redis queue. Same image and code as the API.
+  worker:
+    build: ./backend
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://recon:recon@db:5432/recon}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+    volumes:
+      - ./backend:/app
+    command: celery -A app.worker worker --loglevel=INFO --concurrency=1
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      # The API applies migrations on start; the worker only needs the schema to exist.
+      api:
+        condition: service_started
+
+volumes:
+  pgdata:

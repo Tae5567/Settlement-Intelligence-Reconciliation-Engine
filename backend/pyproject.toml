@@ -1,0 +1,41 @@
+[project]
+name = "settlement-reconciliation-engine"
+version = "0.1.0"
+description = "Settlement & Reconciliation Engine"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# --strict-markers turns a typo'd marker into an error instead of a silently skipped test.
+addopts = "-ra --strict-markers"
+filterwarnings = [
+    # Third-party noise (starlette's TestClient on newer anyio); not our code.
+    "ignore:The anyio.abc.BlockingPortal alias is deprecated:DeprecationWarning",
+]
+markers = [
+    "integration: needs a real Postgres (recon_test database)",
+    "agent_eval: offline evaluations of the investigation assistant",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "DTZ"]
+# S101: assert is how pytest works. DTZ is enabled on purpose: it flags naive datetimes.
+ignore = ["S101"]
+
+[tool.ruff.lint.isort]
+# The local alembic/ folder would otherwise make ruff treat the alembic package as ours.
+known-first-party = ["app"]
+known-third-party = ["alembic"]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI's dependency injection relies on Depends() in default arguments.
+extend-immutable-calls = ["fastapi.Depends", "fastapi.File", "fastapi.Query"]
+
+[tool.ruff.lint.per-file-ignores]
+# S608: tests build SQL from table names they control, never from user input.
+"tests/**" = ["S105", "S106", "S608"]
+"alembic/**" = ["E501"]

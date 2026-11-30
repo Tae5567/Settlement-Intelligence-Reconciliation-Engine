@@ -1,0 +1,10 @@
+# Normalise text files to LF in the repo; Windows checkouts still work.
+* text=auto
+
+# Shell scripts run inside Linux containers and must keep LF endings.
+*.sh text eol=lf
+
+# Sample data is committed byte-for-byte. Import idempotency is keyed on the
+# file's SHA-256, so letting git rewrite line endings (CRLF <-> LF) on checkout
+# would silently change the hash of "the same" file.
+data/samples/** -text
